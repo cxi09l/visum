@@ -24,8 +24,7 @@ func searchONNXSettings(conf *core.INIFile) onnx.Settings {
 	pauseMS := confIntValue(conf, "recherche", "pause_ms", 100)
 	budgetPass := confFloatValue(conf, "recherche", "budget_passe_s", 20.0)
 	timeoutS := confFloatValue(conf, "recherche", "timeout_s", 120.0)
-	activeRaw := strings.ToLower(strings.TrimSpace(conf.Opt("recherche", "actif")))
-	active := activeRaw != "0" && activeRaw != "non" && activeRaw != "false"
+	active := core.BoolINI(conf.Opt("recherche", "actif"), true)
 	return onnx.Settings{
 		RuntimeDir:  runtimeDir,
 		ModelDir:    filepath.Join(modelsDir, model),
