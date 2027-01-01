@@ -49,3 +49,24 @@ func TestMessageShowFreshNotice(t *testing.T) {
 		}
 	}
 }
+
+func TestFreshComparesTheWholeStoredBody(t *testing.T) {
+	native := nativeRead{rt: runtimeConfig{tr: mustCmdTranslator(t, core.LangEnglish), lang: core.LangEnglish, loc: time.UTC}}
+	whole := "our answer\n\nOn Mon, 1 Jan 2027 at 10:00, someone wrote:\n> the quoted text"
+	result := store.MessageShowResult{BodyText: "our answer", WholeBodyText: whole}
+	if got := freshStoredBody(result); got != whole {
+		t.Fatalf("compared body = %q, want the whole stored body", got)
+	}
+	same := messageFreshValue(core.SourceMessage{Body: whole}, freshStoredBody(result), native)
+	if messageFreshDiffers(&same) {
+		t.Error("an unchanged mail with a quote is reported as different")
+	}
+	cut := messageFreshValue(core.SourceMessage{Body: whole}, result.BodyText, native)
+	if !messageFreshDiffers(&cut) {
+		t.Error("the shortened body still hides the difference")
+	}
+	changed := messageFreshValue(core.SourceMessage{Body: whole + "\nand one more line"}, freshStoredBody(result), native)
+	if !messageFreshDiffers(&changed) {
+		t.Error("a mail whose text changed is reported as identical")
+	}
+}
