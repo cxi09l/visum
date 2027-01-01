@@ -3,7 +3,7 @@ package core
 import "testing"
 
 func TestAFailedPassNeverAdvancesItsCursors(t *testing.T) {
-	failed := PassFailureText(CodeExternal, 503)
+	failed := PassFailureText(CodeExternal, 503, "")
 	if CursorsMayAdvance(true, failed) {
 		t.Fatal("a pass that failed keeps its cursors, even when a collection came back")
 	}
