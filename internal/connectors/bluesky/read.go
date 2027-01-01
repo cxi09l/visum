@@ -12,6 +12,7 @@ import (
 const (
 	defaultReadChatLimit = 50
 	maxReadChatLimit     = 100
+	maxReadChatPages     = 5
 )
 
 func (c *Connector) ReadChat(ctx context.Context, query core.ChatQuery) ([]core.SourceMessage, error) {
@@ -35,13 +36,13 @@ func (c *Connector) ReadChat(ctx context.Context, query core.ChatQuery) ([]core.
 		}
 	}
 
-	resp, err := c.fetchMessages(ctx, convoID, limit, "")
+	after := normalizeAfterISO(query.After)
+	resp, err := c.readChatMessages(ctx, convoID, limit, after, query.Until)
 	if err != nil {
 		return nil, err
 	}
 	c.cacheProfiles(resp.RelatedProfiles)
 
-	after := normalizeAfterISO(query.After)
 	msgs := make([]core.SourceMessage, 0, len(resp.Messages))
 	for _, raw := range chronological(resp.Messages) {
 		msg, valid := parseMessage(raw, convoID, sess.did, c.cachedProfile)
@@ -58,6 +59,46 @@ func (c *Connector) ReadChat(ctx context.Context, query core.ChatQuery) ([]core.
 		msgs = msgs[len(msgs)-limit:]
 	}
 	return msgs, nil
+}
+
+func (c *Connector) readChatMessages(ctx context.Context, convoID string, limit int, after, until string) (getMessagesResponse, error) {
+	resp, err := c.fetchMessages(ctx, convoID, limit, "")
+	if err != nil || strings.TrimSpace(until) == "" {
+		return resp, err
+	}
+	cursor := strings.TrimSpace(resp.Cursor)
+	for range maxReadChatPages - 1 {
+		if cursor == "" || reachedAfter(resp.Messages, after) {
+			break
+		}
+		next, err := c.fetchMessages(ctx, convoID, limit, cursor)
+		if err != nil {
+			return resp, err
+		}
+		resp.Messages = append(resp.Messages, next.Messages...)
+		resp.RelatedProfiles = append(resp.RelatedProfiles, next.RelatedProfiles...)
+		if strings.TrimSpace(next.Cursor) == cursor {
+			break
+		}
+		cursor = strings.TrimSpace(next.Cursor)
+	}
+	return resp, nil
+}
+
+func reachedAfter(msgs []atMessageView, after string) bool {
+	if after == "" {
+		return false
+	}
+	bound, err := parseInstant(after)
+	if err != nil {
+		return false
+	}
+	for _, msg := range msgs {
+		if at, perr := parseInstant(msg.SentAt); perr == nil && !at.After(bound) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Connector) ReadConversation(ctx context.Context, query core.ChatQuery) ([]core.SourceMessage, error) {
