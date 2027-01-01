@@ -155,7 +155,7 @@ Every failed command carries an error code. With `--json`, the envelope is:
 | Code | Meaning | Fix |
 |---|---|---|
 | `bridge_failed` | The control bridge command failed or is not configured. | check `[bridge] cmd` in `assistant.ini`, then retry; `visum help bridge` shows the configuration and the JSON contract |
-| `external` | An external system failed. | read `reason`; retry later if transient |
+| `external` | An external system failed. | retry later if transient; `visum connection --state` shows the connector's last failure |
 | `phone_unreachable` | The bridge cannot reach the paired phone: its messages cannot be read until it answers again. | keep the paired phone switched on, connected to the internet, with Google Messages open on it; then check the bridge with `visum connection --state` |
 | `phone_timeout` | The paired phone did not answer in time: the read was not completed. | keep the paired phone switched on, connected to the internet, with Google Messages open on it; the next pass reads again what was not read |
 | `socket_unavailable` | The Visum server on the local socket could not be reached, or refused the call. | check that `visum serve` runs and that your user may open the socket named in `reason` (`--socket` or `VISUM_SOCKET`) |
@@ -198,7 +198,7 @@ Every failed command carries an error code. With `--json`, the envelope is:
 | `outside_reach` | The client key has a reach (spaces and accounts), and the command or its target lies outside it: the command is not cut to a reach yet, or the space or account named is not in the reach. | run a command the key may run (`visum client-key can` lists them), or ask the owner to run this one |
 | `value_not_shown` | The card already holds a value this key does not read: a write would replace it. | ask the owner to place it (`visum person place`) or to write it |
 | `client_key_required` | The call requires a client key and none was presented. | pass the client key the owner issued for this agent |
-| `auth_required` | The connector has no valid token (absent, expired and not renewable) or no app settings. | the owner signs in again: `visum connection --account <account>` or `--connector <name>`; `visum connection --state` shows the token |
+| `auth_required` | The connector has no valid token (absent, expired and not renewable) or no app settings. | the owner signs in again: `visum connection --account <account>` or `--connector <name>`; a connector set up with a token replaces it with `visum connection --settings --connector <name>`; `visum connection --state` shows the token |
 
 ### `rate_limit` — exit 8
 
