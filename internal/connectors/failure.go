@@ -67,8 +67,6 @@ func networkKind(ctx context.Context, err error) (kind string, neverConnected bo
 
 func networkDetail(kind string) string {
 	switch kind {
-	case kindRefused:
-		return "refused the connection"
 	case kindCertificate:
 		return "certificate refused"
 	case kindCanceled:

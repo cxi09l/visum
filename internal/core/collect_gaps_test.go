@@ -130,7 +130,7 @@ func TestPassFailureText(t *testing.T) {
 		{CodeAuthRequired, 401, "", "auth_required (auth, exit 7, HTTP 401)"},
 		{CodeExternal, 0, "", "external (external, exit 4)"},
 		{CodeExternal, 0, "could not be reached", "external (external, exit 4, could not be reached)"},
-		{CodeExternal, 0, "refused the connection", "external (external, exit 4, refused the connection)"},
+		{CodeExternal, 0, "could not be reached", "external (external, exit 4, could not be reached)"},
 		{CodeExternal, 200, "unreadable answer", "external (external, exit 4, HTTP 200, unreadable answer)"},
 		{"auth_requise", 0, "", "auth_required (auth, exit 7)"},
 		{"no_such_code", 0, "", "external (external, exit 4)"},

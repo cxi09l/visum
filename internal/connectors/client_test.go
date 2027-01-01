@@ -325,7 +325,7 @@ func TestClientNamesTheFailureKindWithoutAnAddress(t *testing.T) {
 		answer reply
 		want   string
 	}{
-		{"refused", reply{err: dial}, "refused the connection"},
+		{"refused", reply{err: dial}, "could not be reached"},
 		{"no such host", reply{err: &net.DNSError{Err: "no such host", Name: "api.example.com"}}, "could not be reached"},
 		{"timeout", reply{err: &net.OpError{Op: "read", Err: timeoutError{}}}, "could not be reached"},
 		{"too large", reply{status: 200, body: strings.Repeat("x", 65)}, "answer too large"},

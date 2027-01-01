@@ -155,7 +155,7 @@ Every failed command carries an error code. With `--json`, the envelope is:
 | Code | Meaning | Fix |
 |---|---|---|
 | `bridge_failed` | The control bridge command failed or is not configured. | check `[bridge] cmd` in `assistant.ini`, then retry; `visum help bridge` shows the configuration and the JSON contract |
-| `external` | An external system failed. | retry later if transient; `visum connection --state` shows the connector's last failure |
+| `external` | An external system failed. | read `reason` when there is one; retry later if transient; `visum health` shows the accounts whose collection fails |
 | `phone_unreachable` | The bridge cannot reach the paired phone: its messages cannot be read until it answers again. | keep the paired phone switched on, connected to the internet, with Google Messages open on it; then check the bridge with `visum connection --state` |
 | `phone_timeout` | The paired phone did not answer in time: the read was not completed. | keep the paired phone switched on, connected to the internet, with Google Messages open on it; the next pass reads again what was not read |
 | `socket_unavailable` | The Visum server on the local socket could not be reached, or refused the call. | check that `visum serve` runs and that your user may open the socket named in `reason` (`--socket` or `VISUM_SOCKET`) |
