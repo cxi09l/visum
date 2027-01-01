@@ -316,3 +316,31 @@ func TestCredentialIsNeverPrinted(t *testing.T) {
 		}
 	}
 }
+
+func TestClientNamesTheFailureKindWithoutAnAddress(t *testing.T) {
+	leaky := fmt.Errorf("round trip to https://api.example.com/?key=%s failed", syntheticToken)
+	dial := &net.OpError{Op: "dial", Net: "tcp", Err: leaky}
+	cases := []struct {
+		name   string
+		answer reply
+		want   string
+	}{
+		{"refused", reply{err: dial}, "refused the connection"},
+		{"no such host", reply{err: &net.DNSError{Err: "no such host", Name: "api.example.com"}}, "could not be reached"},
+		{"timeout", reply{err: &net.OpError{Op: "read", Err: timeoutError{}}}, "could not be reached"},
+		{"too large", reply{status: 200, body: strings.Repeat("x", 65)}, "answer too large"},
+		{"http", reply{status: 400}, ""},
+	}
+	for _, c := range cases {
+		client, _ := testClient(t, &roundTrips{reply: c.answer}, RetryPolicy{})
+		_, err := client.Do(context.Background(), call(http.MethodGet))
+		var failure *core.ConnectorError
+		if !errors.As(err, &failure) || failure.Detail != c.want {
+			t.Errorf("%s: detail = %q, want %q", c.name, failure.Detail, c.want)
+			continue
+		}
+		if strings.Contains(failure.Detail, "api.example.com") || strings.Contains(failure.Detail, syntheticToken) {
+			t.Errorf("%s: detail quotes the address: %q", c.name, failure.Detail)
+		}
+	}
+}
