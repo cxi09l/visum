@@ -37,6 +37,7 @@ type ConnectorLeftover struct {
 type ConnectorError struct {
 	Code           string
 	Reason         string
+	Detail         string
 	Status         int      // 0 when the call got no answer
 	RemoteCode     string   // the code the provider gave, "" when it gave none
 	RetryAfter     *float64 // seconds to wait, when the provider said so
