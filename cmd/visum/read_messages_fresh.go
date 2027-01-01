@@ -28,6 +28,13 @@ func messageFreshRead(ctx context.Context, native nativeRead, v *leafValues, int
 	return brut, 0, false
 }
 
+func freshStoredBody(result store.MessageShowResult) string {
+	if result.WholeBodyText != "" {
+		return result.WholeBodyText
+	}
+	return result.BodyText
+}
+
 func messageFreshShown(ctx context.Context, native nativeRead, brut core.SourceMessage, storedBody string) (
 	core.Value, []string, error) {
 	shown, warnings, err := shownSourceRecipients(ctx, native, []core.SourceMessage{brut})
