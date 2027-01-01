@@ -369,13 +369,13 @@ func formatPassOutcomeError(passErr string, warnings []string) string {
 func formatConnectorError(err error) string {
 	var failure *core.ConnectorError
 	if errors.As(err, &failure) {
-		return core.PassFailureText(failure.Code, failure.Status)
+		return core.PassFailureText(failure.Code, failure.Status, failure.Detail)
 	}
 	var app *core.AppError
 	if errors.As(err, &app) && app.Code != "" {
-		return core.PassFailureText(app.Code, 0)
+		return core.PassFailureText(app.Code, 0, "")
 	}
-	return core.PassFailureText(core.CodeExternal, 0)
+	return core.PassFailureText(core.CodeExternal, 0, "")
 }
 
 // The Python exception class name the history report stores.
