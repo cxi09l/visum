@@ -24,6 +24,7 @@ type mailOpenPlan struct {
 	channel      *store.PreflightChannelFull
 	msg          *store.PreflightMessageRow
 	trialAccount *core.ReachAccount
+	trial        bool
 }
 
 type mailOpenOutcome struct {
@@ -41,6 +42,7 @@ func planMailOpen(ctx context.Context, native nativeRead, v *leafValues, mailOp 
 	if err != nil {
 		return mailOpenPlan{}, err
 	}
+	trialOn := trial == "1"
 	if mailOp == core.MailForward || mailOp == core.MailReply {
 		if msg == nil {
 			return mailOpenPlan{}, &core.AppError{Reason: tr.T("msg.services_mail.message_required",
@@ -63,12 +65,12 @@ func planMailOpen(ctx context.Context, native nativeRead, v *leafValues, mailOp 
 			}
 			return mailOpenPlan{}, &core.AppError{Reason: tr.T(key, core.IntParam("id", msg.ID))}
 		}
-		return planMailOpenForChannel(ctx, native, mailOp, trial == "1", msg, channel)
+		return planMailOpenForChannel(ctx, native, mailOp, trialOn, msg, channel)
 	}
 	if msg != nil {
 		return mailOpenPlan{}, &core.AppError{Reason: tr.T("msg.services_mail.create_without_message")}
 	}
-	plan, err := planMailOpenForCreate(native, v, mailOp, trial == "1")
+	plan, err := planMailOpenForCreate(native, v, mailOp, trialOn)
 	if err != nil || v.text("connecteur") != "" { //nolint:misspell // internal dest name
 		return plan, err
 	}
@@ -115,7 +117,7 @@ func planMailOpenForChannel(ctx context.Context, native nativeRead, mailOp strin
 	}
 	return mailOpenPlan{
 		operation: mailOp, provider: prov, accountCfg: accCfg,
-		spaces: spaces, native: true, channel: channel, msg: msg,
+		spaces: spaces, native: true, channel: channel, msg: msg, trial: isTrial,
 	}, nil
 }
 
@@ -175,7 +177,7 @@ func planMailOpenForCreate(native nativeRead, v *leafValues, mailOp string, isTr
 			prov = activeSystemOf(native.conf)
 		}
 	}
-	return mailOpenPlan{operation: mailOp, provider: prov, accountCfg: accCfg, spaces: spaces, native: true}, nil
+	return mailOpenPlan{operation: mailOp, provider: prov, accountCfg: accCfg, spaces: spaces, native: true, trial: isTrial}, nil
 }
 
 type mailFallbackConnector struct {
@@ -253,7 +255,7 @@ func resolveMailOpenChannel(ctx context.Context, native nativeRead, plan mailOpe
 	switch {
 	case plan.trialAccount != nil:
 		accountID, spaceID = &plan.trialAccount.ID, &plan.trialAccount.SpaceID
-	case plan.accountCfg != nil:
+	case plan.accountCfg != nil && openSyncsSpaceAccounts(plan.trial):
 		synced, err := native.db.SyncSpaceAccounts(ctx, plan.spaces)
 		if err != nil {
 			return nil, err
