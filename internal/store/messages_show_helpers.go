@@ -43,6 +43,7 @@ func appendRecentConversation(lines []RecentMessageLine, recentRows []map[string
 
 func fillMessageBody(ctx context.Context, c *sql.Conn, result *MessageShowResult, row map[string]any, whole bool) error {
 	body := rowString(row, "corps_texte")
+	result.WholeBodyText = body
 	if whole {
 		result.BodyText = body
 	} else {
