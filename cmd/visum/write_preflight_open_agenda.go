@@ -35,6 +35,7 @@ type agendaOpenPlan struct {
 	needsReread    bool
 	warnings       []string
 	trialAccount   *core.ReachAccount
+	trial          bool
 }
 
 type agendaOpenOutcome struct {
@@ -278,6 +279,7 @@ func routeAgendaAccount(ctx context.Context, native nativeRead, v *leafValues, p
 	if err != nil {
 		return err
 	}
+	plan.trial = trial == "1"
 	var spaces core.SpaceAccounts
 	if native.conf != nil {
 		sp, serr := readHeldSpaces(native, native.conf)
@@ -473,6 +475,8 @@ func executeAgendaOpen(ctx context.Context, native nativeRead, v *leafValues,
 	return agendaOpenOutcome{channel: ch, prepared: prep, warnings: plan.warnings}, nil
 }
 
+func openSyncsSpaceAccounts(trial bool) bool { return !trial }
+
 func resolveAgendaTargetChannel(ctx context.Context, native nativeRead, plan agendaOpenPlan) (*store.PreflightChannelFull, error) {
 	if plan.event != nil && plan.event.ChannelID != nil {
 		ch, err := native.db.PreflightChannelFullOf(ctx, *plan.event.ChannelID)
@@ -490,7 +494,7 @@ func resolveAgendaTargetChannel(ctx context.Context, native nativeRead, plan age
 	if plan.trialAccount != nil {
 		cptID, espID = &plan.trialAccount.ID, &plan.trialAccount.SpaceID
 	}
-	if cptID == nil && plan.accountCfg != nil {
+	if cptID == nil && plan.accountCfg != nil && openSyncsSpaceAccounts(plan.trial) {
 		synced, err := native.db.SyncSpaceAccounts(ctx, plan.spaces)
 		if err != nil {
 			return nil, err
