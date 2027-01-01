@@ -62,7 +62,11 @@ func (c *Connector) ReadChat(ctx context.Context, query core.ChatQuery) ([]core.
 }
 
 func (c *Connector) readChatMessages(ctx context.Context, convoID string, limit int, after, until string) (getMessagesResponse, error) {
-	resp, err := c.fetchMessages(ctx, convoID, limit, "")
+	pageLimit := limit
+	if strings.TrimSpace(until) != "" {
+		pageLimit = maxReadChatLimit
+	}
+	resp, err := c.fetchMessages(ctx, convoID, pageLimit, "")
 	if err != nil || strings.TrimSpace(until) == "" {
 		return resp, err
 	}
@@ -71,7 +75,7 @@ func (c *Connector) readChatMessages(ctx context.Context, convoID string, limit 
 		if cursor == "" || reachedAfter(resp.Messages, after) {
 			break
 		}
-		next, err := c.fetchMessages(ctx, convoID, limit, cursor)
+		next, err := c.fetchMessages(ctx, convoID, pageLimit, cursor)
 		if err != nil {
 			return resp, err
 		}
