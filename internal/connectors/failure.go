@@ -65,10 +65,25 @@ func networkKind(ctx context.Context, err error) (kind string, neverConnected bo
 	return kindInterrupted, false
 }
 
+func networkDetail(kind string) string {
+	switch kind {
+	case kindRefused:
+		return "refused the connection"
+	case kindCertificate:
+		return "certificate refused"
+	case kindCanceled:
+		return "canceled"
+	case kindInterrupted:
+		return "connection interrupted"
+	default:
+		return "could not be reached"
+	}
+}
+
 // connected says a connection had been made: whatever the error, a write may then have left.
 func (x exchange) networkFailure(ctx context.Context, err error, connected bool) *core.ConnectorError {
 	kind, neverConnected := networkKind(ctx, err)
-	failure := &core.ConnectorError{Code: core.CodeExternal,
+	failure := &core.ConnectorError{Code: core.CodeExternal, Detail: networkDetail(kind),
 		Reason: x.tr.T("msg.rest.network_error", x.param(), core.StringParam("erreur", kind))}
 	if x.write && (connected || !neverConnected) {
 		failure.Code = core.CodeWriteUncertain
@@ -103,10 +118,10 @@ func (x exchange) statusFailure(status int, header http.Header, now func() time.
 func (x exchange) unreadable(status int) *core.ConnectorError {
 	code := core.IntParam("statut", int64(status))
 	if x.write {
-		return &core.ConnectorError{Code: core.CodeWriteUncertain, Status: status,
+		return &core.ConnectorError{Code: core.CodeWriteUncertain, Status: status, Detail: "unreadable answer",
 			Reason: x.tr.T("msg.rest.write_reply_unreadable", code, x.param())}
 	}
-	return &core.ConnectorError{Code: core.CodeExternal, Status: status,
+	return &core.ConnectorError{Code: core.CodeExternal, Status: status, Detail: "unreadable answer",
 		Reason: x.tr.T("msg.rest.reply_unreadable", code, x.param())}
 }
 
@@ -114,7 +129,7 @@ func (x exchange) tooLarge(status int, limit int64) *core.ConnectorError {
 	if x.write {
 		return x.unreadable(status)
 	}
-	return &core.ConnectorError{Code: core.CodeExternal, Status: status,
+	return &core.ConnectorError{Code: core.CodeExternal, Status: status, Detail: "answer too large",
 		Reason: x.tr.T("msg.rest.response_too_large", core.IntParam("max", limit))}
 }
 
