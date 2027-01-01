@@ -109,6 +109,7 @@ type MessageLinks struct {
 type MessageShowResult struct {
 	MessageSummaryLine
 	BodyText             string                  `json:"body_text"`
+	WholeBodyText        string                  `json:"-"`
 	QuotedCut            *MessageQuoteCut        `json:"quoted_cut,omitempty"`
 	NoText               bool                    `json:"no_text"`
 	SourceClass          *string                 `json:"source_class,omitempty"`
