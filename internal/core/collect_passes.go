@@ -311,7 +311,7 @@ func FormatPassError(errText string) string {
 }
 
 // Never the reason: it can quote the address of a local bridge. Unknown codes stand as external.
-func PassFailureText(code string, status int) string {
+func PassFailureText(code string, status int, detail string) string {
 	base, _ := SplitCode(code)
 	entry, known := Lookup(base)
 	if !known {
@@ -321,6 +321,9 @@ func PassFailureText(code string, status int) string {
 	text := entry.Public + " (" + family.Name + ", exit " + strconv.Itoa(family.Exit)
 	if status > 0 {
 		text += ", HTTP " + strconv.Itoa(status)
+	}
+	if detail != "" {
+		text += ", " + detail
 	}
 	return text + ")"
 }
