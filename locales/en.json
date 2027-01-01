@@ -2059,7 +2059,7 @@
   "grp.personne": "contacts: profiles, facts, trust, duplicates and merges",
   "grp.phase": "the adoption phase of the assistant: how much it may do alone",
   "grp.piece": "files attached to messages: list them and read them",
-  "grp.point": "the fixed moments when the agent takes stock of what is pending",
+  "grp.point": "the fixed moments when the agent takes stock of what is pending; `visum to-handle --checkpoint` shows one before it is closed",
   "grp.preflight": "the mandatory check before any write that leaves Visum",
   "grp.proposition": "reply drafts proposed to the owner, and the owner's decisions",
   "grp.registre": "the decision log: each message that calls for a reply, and the judgment",
@@ -3294,5 +3294,9 @@
   "agenda.summary.send_answer_yes": "The answer is sent to the organizer",
   "agenda.summary.send_answer_no": "The answer is not sent to the organizer",
   "refus.parole.agenda_hors_fil": "the approval is in thread {fil}, outside the owner's thread ({fil_titulaire})",
-  "refus.parole.agenda_anterieure": "the approval ({dite_le}) is not later than the confirmation of the pre-flight ({confirme_le}): it cannot be a yes to what was shown"
+  "refus.parole.agenda_anterieure": "the approval ({dite_le}) is not later than the confirmation of the pre-flight ({confirme_le}): it cannot be a yes to what was shown",
+  "hint.checkpoint": "to read a checkpoint: `visum to-handle --checkpoint`; then `visum checkpoint close`",
+  "hint.message-list": "to find a message: `visum message search`",
+  "hint.delivery-list": "to see the sends with an unknown outcome: `visum delivery uncertain`",
+  "hint.register-list": "to read the decision log: `visum register show`"
 }
