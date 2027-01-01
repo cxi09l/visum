@@ -166,7 +166,7 @@ func messageShowVerb(native nativeRead, v *leafValues, internal string, wantJSON
 		if done {
 			return code
 		}
-		fresh, cut, err := messageFreshShown(ctx, native, *brut, result.BodyText)
+		fresh, cut, err := messageFreshShown(ctx, native, *brut, freshStoredBody(result))
 		if err != nil {
 			return messageFailure(native, internal, err, wantJSON, stdout, stderr)
 		}
