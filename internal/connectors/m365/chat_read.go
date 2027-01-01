@@ -36,7 +36,7 @@ func (c *Connector) ReadChat(ctx context.Context, query core.ChatQuery) ([]core.
 	if err != nil {
 		return nil, err
 	}
-	return normalized(untilCut(run.messages, query.Until), owner, query.Ref), nil
+	return wire.NotAfter(normalized(run.messages, owner, query.Ref), query.Until), nil
 }
 
 func (c *Connector) readChatRun(ctx context.Context, query core.ChatQuery, limit int) (chatRun, error) {
@@ -58,19 +58,6 @@ func (c *Connector) chatMessagesBefore(ctx context.Context, ref, after, until st
 		return chatRun{}, err
 	}
 	return chatRun{messages: since(read, after, lastActivity)}, nil
-}
-
-func untilCut(messages []graphChatMessage, until string) []graphChatMessage {
-	if strings.TrimSpace(until) == "" {
-		return messages
-	}
-	kept := make([]graphChatMessage, 0, len(messages))
-	for _, message := range messages {
-		if !instant(lastActivity(message)).After(instant(until)) {
-			kept = append(kept, message)
-		}
-	}
-	return kept
 }
 
 // ChatMembers reads who is in a chat, at each call: a write relies on it.
