@@ -2059,7 +2059,7 @@
   "grp.personne": "contacts : fiches, faits, confiance, doublons et fusions",
   "grp.phase": "la phase d'adoption de l'assistant : ce qu'il peut faire seul",
   "grp.piece": "pièces jointes des messages : les lister et les lire",
-  "grp.point": "les moments fixes où l'agent fait le point sur ce qui attend",
+  "grp.point": "les moments fixes où l'agent fait le point sur ce qui attend ; `visum to-handle --checkpoint` en montre un avant sa fermeture",
   "grp.preflight": "la vérification obligatoire avant toute écriture qui sort de Visum",
   "grp.proposition": "brouillons de réponse proposés au titulaire, et ses décisions",
   "grp.registre": "registre des décisions : messages qui attendent réponse, et jugement",
@@ -3294,5 +3294,9 @@
   "agenda.summary.send_answer_yes": "La réponse est envoyée à l'organisateur",
   "agenda.summary.send_answer_no": "La réponse n'est pas envoyée à l'organisateur",
   "refus.parole.agenda_hors_fil": "l'accord est dans le fil {fil}, hors du fil du titulaire ({fil_titulaire})",
-  "refus.parole.agenda_anterieure": "l'accord ({dite_le}) n'est pas postérieur à la confirmation du pre-flight ({confirme_le}) : il ne peut pas répondre à ce qui a été montré"
+  "refus.parole.agenda_anterieure": "l'accord ({dite_le}) n'est pas postérieur à la confirmation du pre-flight ({confirme_le}) : il ne peut pas répondre à ce qui a été montré",
+  "hint.checkpoint": "pour lire un point : `visum to-handle --checkpoint` ; puis `visum checkpoint close`",
+  "hint.message-list": "pour trouver un message : `visum message search`",
+  "hint.delivery-list": "pour voir les envois au sort inconnu : `visum delivery uncertain`",
+  "hint.register-list": "pour lire le journal des décisions : `visum register show`"
 }
