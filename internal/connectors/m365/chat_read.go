@@ -31,11 +31,46 @@ func (c *Connector) ReadChat(ctx context.Context, query core.ChatQuery) ([]core.
 	if err != nil {
 		return nil, err
 	}
-	run, err := c.chatMessages(ctx, query.Ref, query.After, cmp.Or(query.Limit, defaultChatLimit))
+	limit := cmp.Or(query.Limit, defaultChatLimit)
+	run, err := c.readChatRun(ctx, query, limit)
 	if err != nil {
 		return nil, err
 	}
-	return normalized(run.messages, owner, query.Ref), nil
+	return normalized(untilCut(run.messages, query.Until), owner, query.Ref), nil
+}
+
+func (c *Connector) readChatRun(ctx context.Context, query core.ChatQuery, limit int) (chatRun, error) {
+	if strings.TrimSpace(query.Until) == "" {
+		return c.chatMessages(ctx, query.Ref, query.After, limit)
+	}
+	return c.chatMessagesBefore(ctx, query.Ref, query.After, query.Until, limit)
+}
+
+func (c *Connector) chatMessagesBefore(ctx context.Context, ref, after, until string, limit int) (chatRun, error) {
+	if isBlankID(ref) {
+		return chatRun{}, blankChat()
+	}
+	limit = min(max(limit, 1), maxChatLimit)
+	address := fmt.Sprintf("/me/chats/%s/messages?$top=%d&$orderby=createdDateTime%%20desc&$filter=createdDateTime%%20lt%%20%s",
+		escapeID(ref), limit, shiftMilliseconds(until, 1))
+	read, _, err := c.firstChatPage(ctx, address)
+	if err != nil {
+		return chatRun{}, err
+	}
+	return chatRun{messages: since(read, after, lastActivity)}, nil
+}
+
+func untilCut(messages []graphChatMessage, until string) []graphChatMessage {
+	if strings.TrimSpace(until) == "" {
+		return messages
+	}
+	kept := make([]graphChatMessage, 0, len(messages))
+	for _, message := range messages {
+		if !instant(lastActivity(message)).After(instant(until)) {
+			kept = append(kept, message)
+		}
+	}
+	return kept
 }
 
 // ChatMembers reads who is in a chat, at each call: a write relies on it.
