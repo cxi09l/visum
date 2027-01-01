@@ -132,7 +132,7 @@ func TestFormatConnectorErrorStoresTheCodeNeverTheReason(t *testing.T) {
 			name:      "app_error",
 			err:       &core.AppError{Code: "channel_not_found", Reason: "missing"},
 			wantClass: "channel_not_found",
-			wantMsg:   core.PassFailureText("channel_not_found", 0),
+			wantMsg:   core.PassFailureText("channel_not_found", 0, ""),
 		},
 		{
 			name:      "plain_error",
